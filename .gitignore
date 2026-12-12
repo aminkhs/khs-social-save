@@ -3,6 +3,11 @@ keystore/
 keystore.properties
 *.jks
 *.keystore
+*.p12
+*.p8
+*.cer
+*.mobileprovision
+*.provisionprofile
 local.properties
 *.env
 .env*
