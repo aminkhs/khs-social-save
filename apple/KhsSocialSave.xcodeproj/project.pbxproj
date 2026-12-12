@@ -1,0 +1,505 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0A47C2743A472A1E43BBA2B0 /* KhsSocialSaveApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F4642E3302EF05CEFFEF88A /* KhsSocialSaveApp.swift */; };
+		F2B0C3A31C44F04197856CC6 /* PhotosExporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = A616E88C13B7C8138CB2CFCC /* PhotosExporter.swift */; };
+		696E4D2EC1FBA39543A85E8E /* KhsComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACBB03466346B1255B8597CC /* KhsComponents.swift */; };
+		85A7E44A3F6FE7C4E8D7483F /* KhsBottomNavBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06A89903EB7CA2C2B9B71DC7 /* KhsBottomNavBar.swift */; };
+		94E502E0A61B9F5B24AA55E1 /* OfflineVideoPlayerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16F65A639F083D2246A42639 /* OfflineVideoPlayerView.swift */; };
+		E21B82995119E8309209C274 /* HomeCollectionsScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5C531FC6319469453934A71 /* HomeCollectionsScreen.swift */; };
+		BC65E91AAA755EF60CE24D1E /* CollectionDetailScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = CBF046A4818F9AAD36C46C29 /* CollectionDetailScreen.swift */; };
+		09C64C58B1F09B2B169D157E /* MediaDetailScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = E40385CE8FA9544D5327B90E /* MediaDetailScreen.swift */; };
+		6C1C4F3114EFE8B69BFCACD9 /* OfflineFilesScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = D378CBBD59CC970D9F681819 /* OfflineFilesScreen.swift */; };
+		8A4706FA0788D774BB2CFDCA /* SettingsScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2377FFA7255D2563B8016B5 /* SettingsScreen.swift */; };
+		04B701FD82F0528DCEB6B73C /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 508F7FEA2F611E53A349E81C /* Assets.xcassets */; };
+		C30081D4255E42753F202B2C /* ShareViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 628F8025899A093CE77ED7F1 /* ShareViewController.swift */; };
+		9EF33C40C33CFF845FD93CAB /* ShareExtensionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF2DB9DDB7D47A34EDAACDF7 /* ShareExtensionView.swift */; };
+		5228D346C5E137177B5201B3 /* Estedad-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 9305F18A64FB11900996D636 /* Estedad-Regular.ttf */; };
+		6ADE6CBA3A24771C7BA47FC3 /* Estedad-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 9305F18A64FB11900996D636 /* Estedad-Regular.ttf */; };
+		009D31467790BA85262A88E3 /* Estedad-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = BB8C3A91441ECC5788BA5EBC /* Estedad-Medium.ttf */; };
+		C7C966CC501EE9B7592AF15E /* Estedad-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = BB8C3A91441ECC5788BA5EBC /* Estedad-Medium.ttf */; };
+		935EEAB75995E8D08D94C57A /* Estedad-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 8CC8097A0E6DC8A3795F9FA4 /* Estedad-SemiBold.ttf */; };
+		0B43C948BD3ACAD1B60F4C92 /* Estedad-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 8CC8097A0E6DC8A3795F9FA4 /* Estedad-SemiBold.ttf */; };
+		86313495F2A208736ECE69DA /* Estedad-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 1E98ED5F17CDE135BEF324EA /* Estedad-Bold.ttf */; };
+		61FC5B6AA42D6B3324EEED19 /* Estedad-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 1E98ED5F17CDE135BEF324EA /* Estedad-Bold.ttf */; };
+		21FD734673DFBD4D9E4DA5C8 /* Estedad-ExtraBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 09774548AB2648F174580F31 /* Estedad-ExtraBold.ttf */; };
+		A7D5D5BCFF6956308452CE87 /* Estedad-ExtraBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 09774548AB2648F174580F31 /* Estedad-ExtraBold.ttf */; };
+		2A4E4E92AB03D658C583A391 /* KhsSocialSaveCore in Frameworks */ = {isa = PBXBuildFile; productRef = C91D79A743CEAEF1580A85DC /* KhsSocialSaveCore */; };
+		35814004A0B90377F910F2EC /* KhsSocialSaveCore in Frameworks */ = {isa = PBXBuildFile; productRef = 5A7ACC2B8C2E1C816A3563A2 /* KhsSocialSaveCore */; };
+		19510C77E7F7548281C00DE4 /* KhsShareExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 9253BD60379BDBDEEE9F042A /* KhsShareExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		5DAC94DFA26D5E94375221B9 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 46F86FAA6BBF9AC94A7E4595 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A6AC396AF49DCA75ED99C697;
+			remoteInfo = KhsShareExtension;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		5B3EED551DAFE74EA01CA8B5 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				19510C77E7F7548281C00DE4 /* KhsShareExtension.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		6F4642E3302EF05CEFFEF88A /* KhsSocialSaveApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "KhsSocialSaveApp.swift"; path = "iOS/KhsSocialSaveApp/KhsSocialSaveApp.swift"; sourceTree = "<group>"; };
+		A616E88C13B7C8138CB2CFCC /* PhotosExporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "PhotosExporter.swift"; path = "iOS/KhsSocialSaveApp/Services/PhotosExporter.swift"; sourceTree = "<group>"; };
+		ACBB03466346B1255B8597CC /* KhsComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "KhsComponents.swift"; path = "iOS/KhsSocialSaveApp/Components/KhsComponents.swift"; sourceTree = "<group>"; };
+		06A89903EB7CA2C2B9B71DC7 /* KhsBottomNavBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "KhsBottomNavBar.swift"; path = "iOS/KhsSocialSaveApp/Components/KhsBottomNavBar.swift"; sourceTree = "<group>"; };
+		16F65A639F083D2246A42639 /* OfflineVideoPlayerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "OfflineVideoPlayerView.swift"; path = "iOS/KhsSocialSaveApp/Components/OfflineVideoPlayerView.swift"; sourceTree = "<group>"; };
+		B5C531FC6319469453934A71 /* HomeCollectionsScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "HomeCollectionsScreen.swift"; path = "iOS/KhsSocialSaveApp/Screens/HomeCollectionsScreen.swift"; sourceTree = "<group>"; };
+		CBF046A4818F9AAD36C46C29 /* CollectionDetailScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "CollectionDetailScreen.swift"; path = "iOS/KhsSocialSaveApp/Screens/CollectionDetailScreen.swift"; sourceTree = "<group>"; };
+		E40385CE8FA9544D5327B90E /* MediaDetailScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "MediaDetailScreen.swift"; path = "iOS/KhsSocialSaveApp/Screens/MediaDetailScreen.swift"; sourceTree = "<group>"; };
+		D378CBBD59CC970D9F681819 /* OfflineFilesScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "OfflineFilesScreen.swift"; path = "iOS/KhsSocialSaveApp/Screens/OfflineFilesScreen.swift"; sourceTree = "<group>"; };
+		A2377FFA7255D2563B8016B5 /* SettingsScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "SettingsScreen.swift"; path = "iOS/KhsSocialSaveApp/Screens/SettingsScreen.swift"; sourceTree = "<group>"; };
+		508F7FEA2F611E53A349E81C /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = "Assets.xcassets"; path = "iOS/KhsSocialSaveApp/Assets.xcassets"; sourceTree = "<group>"; };
+		8BE540A60067A2AADE5CCE9A /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = "Info.plist"; path = "iOS/KhsSocialSaveApp/Info.plist"; sourceTree = "<group>"; };
+		0561EE61522E3722A5332C06 /* KhsSocialSaveApp.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; name = "KhsSocialSaveApp.entitlements"; path = "iOS/KhsSocialSaveApp/KhsSocialSaveApp.entitlements"; sourceTree = "<group>"; };
+		628F8025899A093CE77ED7F1 /* ShareViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "ShareViewController.swift"; path = "iOS/KhsShareExtension/ShareViewController.swift"; sourceTree = "<group>"; };
+		DF2DB9DDB7D47A34EDAACDF7 /* ShareExtensionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "ShareExtensionView.swift"; path = "iOS/KhsShareExtension/ShareExtensionView.swift"; sourceTree = "<group>"; };
+		9133888A9985671E66706DB0 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = "Info.plist"; path = "iOS/KhsShareExtension/Info.plist"; sourceTree = "<group>"; };
+		12B91BA5D81ED8EF0BB2CF51 /* KhsShareExtension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; name = "KhsShareExtension.entitlements"; path = "iOS/KhsShareExtension/KhsShareExtension.entitlements"; sourceTree = "<group>"; };
+		9305F18A64FB11900996D636 /* Estedad-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = "Estedad-Regular.ttf"; path = "iOS/Resources/Fonts/Estedad-Regular.ttf"; sourceTree = "<group>"; };
+		BB8C3A91441ECC5788BA5EBC /* Estedad-Medium.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = "Estedad-Medium.ttf"; path = "iOS/Resources/Fonts/Estedad-Medium.ttf"; sourceTree = "<group>"; };
+		8CC8097A0E6DC8A3795F9FA4 /* Estedad-SemiBold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = "Estedad-SemiBold.ttf"; path = "iOS/Resources/Fonts/Estedad-SemiBold.ttf"; sourceTree = "<group>"; };
+		1E98ED5F17CDE135BEF324EA /* Estedad-Bold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = "Estedad-Bold.ttf"; path = "iOS/Resources/Fonts/Estedad-Bold.ttf"; sourceTree = "<group>"; };
+		09774548AB2648F174580F31 /* Estedad-ExtraBold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = "Estedad-ExtraBold.ttf"; path = "iOS/Resources/Fonts/Estedad-ExtraBold.ttf"; sourceTree = "<group>"; };
+		8BEFD367C4AB92E0F59B0B1F /* KhsSocialSave.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = KhsSocialSave.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		9253BD60379BDBDEEE9F042A /* KhsShareExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = KhsShareExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		2F4B264A4EA4661AD798CC59 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				2A4E4E92AB03D658C583A391 /* KhsSocialSaveCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		003219E47724F1D82C245AA0 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				35814004A0B90377F910F2EC /* KhsSocialSaveCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		5928955287B8089ED2177128 = {
+			isa = PBXGroup;
+			children = (
+				AB8D408CB1881C666AAC0831 /* KhsSocialSaveApp */,
+				2A68899750E870051E608669 /* KhsShareExtension */,
+				4E0B9663BA49000CBBB893E3 /* Fonts */,
+				BF7A2D27A78D590BDEF15AF2 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		BF7A2D27A78D590BDEF15AF2 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				8BEFD367C4AB92E0F59B0B1F /* KhsSocialSave.app */,
+				9253BD60379BDBDEEE9F042A /* KhsShareExtension.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		AB8D408CB1881C666AAC0831 /* KhsSocialSaveApp */ = {
+			isa = PBXGroup;
+			children = (
+				6F4642E3302EF05CEFFEF88A /* KhsSocialSaveApp.swift */,
+				A616E88C13B7C8138CB2CFCC /* PhotosExporter.swift */,
+				ACBB03466346B1255B8597CC /* KhsComponents.swift */,
+				06A89903EB7CA2C2B9B71DC7 /* KhsBottomNavBar.swift */,
+				16F65A639F083D2246A42639 /* OfflineVideoPlayerView.swift */,
+				B5C531FC6319469453934A71 /* HomeCollectionsScreen.swift */,
+				CBF046A4818F9AAD36C46C29 /* CollectionDetailScreen.swift */,
+				E40385CE8FA9544D5327B90E /* MediaDetailScreen.swift */,
+				D378CBBD59CC970D9F681819 /* OfflineFilesScreen.swift */,
+				A2377FFA7255D2563B8016B5 /* SettingsScreen.swift */,
+				508F7FEA2F611E53A349E81C /* Assets.xcassets */,
+				8BE540A60067A2AADE5CCE9A /* Info.plist */,
+				0561EE61522E3722A5332C06 /* KhsSocialSaveApp.entitlements */,
+			);
+			name = KhsSocialSaveApp;
+			sourceTree = "<group>";
+		};
+		2A68899750E870051E608669 /* KhsShareExtension */ = {
+			isa = PBXGroup;
+			children = (
+				628F8025899A093CE77ED7F1 /* ShareViewController.swift */,
+				DF2DB9DDB7D47A34EDAACDF7 /* ShareExtensionView.swift */,
+				9133888A9985671E66706DB0 /* Info.plist */,
+				12B91BA5D81ED8EF0BB2CF51 /* KhsShareExtension.entitlements */,
+			);
+			name = KhsShareExtension;
+			sourceTree = "<group>";
+		};
+		4E0B9663BA49000CBBB893E3 /* Fonts */ = {
+			isa = PBXGroup;
+			children = (
+				9305F18A64FB11900996D636 /* Estedad-Regular.ttf */,
+				BB8C3A91441ECC5788BA5EBC /* Estedad-Medium.ttf */,
+				8CC8097A0E6DC8A3795F9FA4 /* Estedad-SemiBold.ttf */,
+				1E98ED5F17CDE135BEF324EA /* Estedad-Bold.ttf */,
+				09774548AB2648F174580F31 /* Estedad-ExtraBold.ttf */,
+			);
+			name = Fonts;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		E92819776D1D900150F17949 /* KhsSocialSave */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F692AEDB477C0CCBA7B92315 /* Build configuration list for PBXNativeTarget "KhsSocialSave" */;
+			buildPhases = (
+				633C6E932BCA47CF314C046A /* Sources */,
+				2F4B264A4EA4661AD798CC59 /* Frameworks */,
+				6AF4B1B1D62EE8C8B0FBA65A /* Resources */,
+				5B3EED551DAFE74EA01CA8B5 /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				FF40AD740EF7662C0FDFFA1C /* PBXTargetDependency */,
+			);
+			name = KhsSocialSave;
+			packageProductDependencies = (
+				C91D79A743CEAEF1580A85DC /* KhsSocialSaveCore */,
+			);
+			productName = KhsSocialSave;
+			productReference = 8BEFD367C4AB92E0F59B0B1F /* KhsSocialSave.app */;
+			productType = "com.apple.product-type.application";
+		};
+		A6AC396AF49DCA75ED99C697 /* KhsShareExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B6F13D1221E68C485A246FB7 /* Build configuration list for PBXNativeTarget "KhsShareExtension" */;
+			buildPhases = (
+				E976E6E71443D2934661408F /* Sources */,
+				003219E47724F1D82C245AA0 /* Frameworks */,
+				0868105414554954ED2F8AD4 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = KhsShareExtension;
+			packageProductDependencies = (
+				5A7ACC2B8C2E1C816A3563A2 /* KhsSocialSaveCore */,
+			);
+			productName = KhsShareExtension;
+			productReference = 9253BD60379BDBDEEE9F042A /* KhsShareExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		46F86FAA6BBF9AC94A7E4595 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					E92819776D1D900150F17949 = {
+						CreatedOnToolsVersion = 16.0;
+					};
+					A6AC396AF49DCA75ED99C697 = {
+						CreatedOnToolsVersion = 16.0;
+					};
+				};
+			};
+			buildConfigurationList = E9898A0EB58D6691901DFE9F /* Build configuration list for PBXProject "KhsSocialSave" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = fa;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				fa,
+				en,
+				Base,
+			);
+			mainGroup = 5928955287B8089ED2177128;
+			packageReferences = (
+				BB2AF990F89CF520F83607D8 /* XCLocalSwiftPackageReference "KhsSocialSaveCore" */,
+			);
+			productRefGroup = BF7A2D27A78D590BDEF15AF2 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				E92819776D1D900150F17949 /* KhsSocialSave */,
+				A6AC396AF49DCA75ED99C697 /* KhsShareExtension */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		6AF4B1B1D62EE8C8B0FBA65A /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				04B701FD82F0528DCEB6B73C /* Assets.xcassets */,
+				5228D346C5E137177B5201B3 /* Estedad-Regular.ttf */,
+				009D31467790BA85262A88E3 /* Estedad-Medium.ttf */,
+				935EEAB75995E8D08D94C57A /* Estedad-SemiBold.ttf */,
+				86313495F2A208736ECE69DA /* Estedad-Bold.ttf */,
+				21FD734673DFBD4D9E4DA5C8 /* Estedad-ExtraBold.ttf */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		0868105414554954ED2F8AD4 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				6ADE6CBA3A24771C7BA47FC3 /* Estedad-Regular.ttf */,
+				C7C966CC501EE9B7592AF15E /* Estedad-Medium.ttf */,
+				0B43C948BD3ACAD1B60F4C92 /* Estedad-SemiBold.ttf */,
+				61FC5B6AA42D6B3324EEED19 /* Estedad-Bold.ttf */,
+				A7D5D5BCFF6956308452CE87 /* Estedad-ExtraBold.ttf */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		633C6E932BCA47CF314C046A /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0A47C2743A472A1E43BBA2B0 /* KhsSocialSaveApp.swift */,
+				F2B0C3A31C44F04197856CC6 /* PhotosExporter.swift */,
+				696E4D2EC1FBA39543A85E8E /* KhsComponents.swift */,
+				85A7E44A3F6FE7C4E8D7483F /* KhsBottomNavBar.swift */,
+				94E502E0A61B9F5B24AA55E1 /* OfflineVideoPlayerView.swift */,
+				E21B82995119E8309209C274 /* HomeCollectionsScreen.swift */,
+				BC65E91AAA755EF60CE24D1E /* CollectionDetailScreen.swift */,
+				09C64C58B1F09B2B169D157E /* MediaDetailScreen.swift */,
+				6C1C4F3114EFE8B69BFCACD9 /* OfflineFilesScreen.swift */,
+				8A4706FA0788D774BB2CFDCA /* SettingsScreen.swift */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E976E6E71443D2934661408F /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C30081D4255E42753F202B2C /* ShareViewController.swift */,
+				9EF33C40C33CFF845FD93CAB /* ShareExtensionView.swift */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		FF40AD740EF7662C0FDFFA1C /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A6AC396AF49DCA75ED99C697 /* KhsShareExtension */;
+			targetProxy = 5DAC94DFA26D5E94375221B9 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		EDF2539783D433988A316B18 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		20E4CE03CB913D0E9181E6D4 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_VERSION = 5.0;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		A1CFBB66A86B7730D411A17C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = "iOS/KhsSocialSaveApp/KhsSocialSaveApp.entitlements";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 160;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "iOS/KhsSocialSaveApp/Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.6.0;
+				PRODUCT_BUNDLE_IDENTIFIER = ir.khs.save;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		9E4CE29EBD7E6E2434449A41 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = "iOS/KhsSocialSaveApp/KhsSocialSaveApp.entitlements";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 160;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "iOS/KhsSocialSaveApp/Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.6.0;
+				PRODUCT_BUNDLE_IDENTIFIER = ir.khs.save;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		5FC0A566B07CC72E57BA2656 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = "iOS/KhsShareExtension/KhsShareExtension.entitlements";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 160;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "iOS/KhsShareExtension/Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.6.0;
+				PRODUCT_BUNDLE_IDENTIFIER = ir.khs.save.share;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		FDF996F05DE4C9BB992916B3 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = "iOS/KhsShareExtension/KhsShareExtension.entitlements";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 160;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "iOS/KhsShareExtension/Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.6.0;
+				PRODUCT_BUNDLE_IDENTIFIER = ir.khs.save.share;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		E9898A0EB58D6691901DFE9F /* Build configuration list for PBXProject "KhsSocialSave" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				EDF2539783D433988A316B18 /* Debug */,
+				20E4CE03CB913D0E9181E6D4 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		F692AEDB477C0CCBA7B92315 /* Build configuration list for PBXNativeTarget "KhsSocialSave" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A1CFBB66A86B7730D411A17C /* Debug */,
+				9E4CE29EBD7E6E2434449A41 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		B6F13D1221E68C485A246FB7 /* Build configuration list for PBXNativeTarget "KhsShareExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5FC0A566B07CC72E57BA2656 /* Debug */,
+				FDF996F05DE4C9BB992916B3 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		BB2AF990F89CF520F83607D8 /* XCLocalSwiftPackageReference "KhsSocialSaveCore" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = KhsSocialSaveCore;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		C91D79A743CEAEF1580A85DC /* KhsSocialSaveCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = BB2AF990F89CF520F83607D8 /* XCLocalSwiftPackageReference "KhsSocialSaveCore" */;
+			productName = KhsSocialSaveCore;
+		};
+		5A7ACC2B8C2E1C816A3563A2 /* KhsSocialSaveCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = BB2AF990F89CF520F83607D8 /* XCLocalSwiftPackageReference "KhsSocialSaveCore" */;
+			productName = KhsSocialSaveCore;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 46F86FAA6BBF9AC94A7E4595 /* Project object */;
+}

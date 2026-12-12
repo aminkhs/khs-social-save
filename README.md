@@ -30,7 +30,7 @@ Website & Live Sync Instance: **[save.aminkhs.com](https://save.aminkhs.com)**
 | [`app/`](app/) | **Android** (`ir.khs.save`) | Kotlin, Jetpack Compose, Room, WorkManager, Media3 ExoPlayer | Ready (`v1.6.0`) |
 | [`windows-app/`](windows-app/) | **Windows Portable** | C#, .NET 8 WPF (single-file portable `.exe`), Windows Media Foundation | Ready (`v1.6.0`) |
 | [`server-cpanel/`](server-cpanel/) | **Web Vault, Landing & Sync API** | PHP 8, SQLite / MySQL, Vanilla JS, KHS CSS | Ready (`v1.6.0`) |
-| [`apple/`](apple/) | **iOS + Share Extension & macOS** | Swift, SwiftUI, `KhsSocialSaveCore`, AVFoundation | In Progress (Mac mini) |
+| [`apple/`](apple/) | **iOS + Share Extension & macOS** | Swift, SwiftUI, `KhsSocialSaveCore`, AVFoundation | iOS Ready (`v1.6.0`), macOS Next |
 | [`docs/`](docs/) | **Design System & Specs** | KHS Design System v1.1 tokens + `APPLE_HANDOFF_SPEC.md` | Reference |
 
 ---
@@ -58,7 +58,11 @@ dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=
 - SQLite database auto-initializes inside `storage/` (protected by `storage/.htaccess`); edit `config.php` for MySQL, invite codes, or download metadata.
 
 ### iOS & macOS (`apple/`)
-- See [`docs/APPLE_HANDOFF_SPEC.md`](docs/APPLE_HANDOFF_SPEC.md) for the complete 2-phase specification (Phase 1: iOS + Share Extension + `KhsSocialSaveCore`; Phase 2: macOS Desktop + Menu Bar).
+- Requires Xcode 15+ (iOS 17+ SDK) on macOS. See [`apple/README.md`](apple/README.md) for signing & device instructions:
+```bash
+cd apple/KhsSocialSaveCore && swift test
+xcodebuild -project apple/KhsSocialSave.xcodeproj -scheme KhsSocialSave -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
+```
 
 ---
 
