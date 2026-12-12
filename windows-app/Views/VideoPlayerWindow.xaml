@@ -1,0 +1,53 @@
+<Window x:Class="KhsSaveWindows.Views.VideoPlayerWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="پخش آفلاین — khs social save"
+        Width="900" Height="660" MinWidth="580" MinHeight="480"
+        WindowStartupLocation="CenterOwner"
+        Background="#10110F" Foreground="#FFFFFF"
+        FlowDirection="RightToLeft"
+        Icon="../Assets/app.ico">
+    <Grid Margin="18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <DockPanel Grid.Row="0" Margin="0,0,0,12">
+            <StackPanel Orientation="Horizontal" DockPanel.Dock="Left" VerticalAlignment="Center">
+                <Border Background="#D4FA56" CornerRadius="10" Padding="10,4" Margin="0,0,10,0">
+                    <TextBlock Text="OFFLINE PLAYER" Foreground="#161715" FontWeight="Bold" FontSize="11"/>
+                </Border>
+                <TextBlock x:Name="TitleText" FontSize="16" FontWeight="Bold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="460"/>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" HorizontalAlignment="Right">
+                <Button Content="باز کردن در پلیر ویندوز" Style="{StaticResource KhsSmallOutlineBtn}" Foreground="#FFFFFF" BorderBrush="#3F453A" Margin="0,0,8,0" Click="OpenExternal_Click"/>
+                <Button Content="نمایش فایل در پوشه" Style="{StaticResource KhsSmallOutlineBtn}" Foreground="#FFFFFF" BorderBrush="#3F453A" Click="OpenFolder_Click"/>
+            </StackPanel>
+        </DockPanel>
+
+        <Border Grid.Row="1" Background="#000000" CornerRadius="20" ClipToBounds="True">
+            <MediaElement x:Name="Player" LoadedBehavior="Manual" UnloadedBehavior="Stop" Stretch="Uniform" MediaOpened="Player_MediaOpened" MediaEnded="Player_MediaEnded"/>
+        </Border>
+
+        <Border Grid.Row="2" Background="#1C1E1A" CornerRadius="18" Padding="16,12" Margin="0,12,0,0">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="110"/>
+                </Grid.ColumnDefinitions>
+
+                <Button x:Name="PlayPauseBtn" Grid.Column="0" Content="توقف" Style="{StaticResource KhsSmallPrimaryBtn}" Padding="18,8" Click="PlayPause_Click"/>
+
+                <Slider x:Name="SeekSlider" Grid.Column="1" Margin="14,0" VerticalAlignment="Center" FlowDirection="LeftToRight" Minimum="0" Maximum="100" ValueChanged="SeekSlider_ValueChanged" PreviewMouseDown="SeekSlider_DragStart" PreviewMouseUp="SeekSlider_DragEnd"/>
+
+                <TextBlock x:Name="TimeText" Grid.Column="2" Text="00:00 / 00:00" FlowDirection="LeftToRight" Foreground="#BAC0B5" VerticalAlignment="Center" Margin="0,0,14,0" FontSize="12"/>
+
+                <Slider x:Name="VolumeSlider" Grid.Column="3" VerticalAlignment="Center" FlowDirection="LeftToRight" Minimum="0" Maximum="1" Value="0.85" ValueChanged="VolumeSlider_ValueChanged" ToolTip="صدا"/>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

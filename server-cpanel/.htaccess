@@ -1,0 +1,34 @@
+Options -Indexes
+
+AddType application/vnd.android.package-archive .apk
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Forward Authorization header to PHP on cPanel CGI/FastCGI/LSAPI
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+    # Block direct web access to internal files and storage
+    RewriteRule ^(config|db)\.php$ - [F,L]
+    RewriteRule ^storage/ - [F,L]
+
+    # Clean web vault route: /app -> app.php
+    RewriteRule ^app/?$ app.php [QSA,L]
+
+    # Clean tracked download route: /download/android -> download.php?platform=android
+    RewriteRule ^download/([a-zA-Z0-9_-]+)/?$ download.php?platform=$1 [QSA,L]
+
+    # Pretty API routes: /api/login -> api.php?route=login
+    RewriteRule ^api/([a-zA-Z0-9_-]+)/?$ api.php?route=$1 [QSA,L]
+</IfModule>
+
+<FilesMatch "^(config|db)\.php$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>

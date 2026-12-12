@@ -1,0 +1,51 @@
+# Secrets, Keystores & Local Config (NEVER commit!)
+keystore/
+keystore.properties
+*.jks
+*.keystore
+local.properties
+*.env
+.env*
+
+# Android / Gradle
+.gradle/
+.idea/
+.kotlin/
+build/
+app/build/
+*.iml
+*.apk
+*.aab
+
+# Windows (.NET / WPF)
+windows-app/bin/
+windows-app/obj/
+windows-app/data/
+*.user
+*.suo
+
+# Apple / Xcode (iOS & macOS — Phase 1 & 2 on Mac mini)
+.DS_Store
+DerivedData/
+.build/
+.swiftpm/
+xcuserdata/
+*.xcuserstate
+*.xcworkspace/xcuserdata/
+*.xcodeproj/xcuserdata/
+*.ipa
+*.dmg
+*.pkg
+
+# cPanel Server runtime DB & large downloadable binaries
+server-cpanel/storage/*.sqlite
+server-cpanel/storage/*.sqlite-*
+server-cpanel/storage/*.db
+server-cpanel/downloads/*.apk
+server-cpanel/downloads/*.zip
+server-cpanel/downloads/*.dmg
+server-cpanel/downloads/*.ipa
+
+# Local build outputs & temporary handoff packages
+dist/
+apple-handoff/

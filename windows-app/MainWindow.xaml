@@ -1,0 +1,416 @@
+<Window x:Class="KhsSaveWindows.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="khs social save — Windows Portable"
+        Width="1260" Height="820" MinWidth="960" MinHeight="640"
+        WindowStartupLocation="CenterScreen"
+        Icon="Assets/app.ico"
+        FontFamily="{StaticResource EstedadFont}"
+        FlowDirection="RightToLeft"
+        Background="{DynamicResource KhsCanvas}"
+        Foreground="{DynamicResource KhsInk}"
+        TextOptions.TextFormattingMode="Ideal"
+        TextOptions.TextRenderingMode="ClearType"
+        UseLayoutRounding="True"
+        PreviewKeyDown="Window_PreviewKeyDown">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="292"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- RIGHT SIDEBAR (RTL Start) -->
+        <Border Grid.Column="0" Background="{DynamicResource KhsSurface}" BorderBrush="{DynamicResource KhsBorder}" BorderThickness="0,0,1,0" Padding="18">
+            <DockPanel LastChildFill="True">
+                <!-- KHS Dark Brand Card -->
+                <Border DockPanel.Dock="Top" Background="#161715" CornerRadius="22" Padding="16" Margin="0,0,0,16">
+                    <StackPanel>
+                        <DockPanel Margin="0,0,0,10">
+                            <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
+                                <Border CornerRadius="10" ClipToBounds="True" Width="38" Height="38" Margin="0,0,10,0">
+                                    <Image Source="Assets/app-icon.png" Stretch="UniformToFill"/>
+                                </Border>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="khs.save" Foreground="#D4FA56" FontWeight="ExtraBold" FontSize="17"/>
+                                    <TextBlock Text="Windows Portable" Foreground="#BAC0B5" FontSize="10.5"/>
+                                </StackPanel>
+                            </StackPanel>
+                            <Border DockPanel.Dock="Right" Background="#2B2E28" CornerRadius="8" Padding="8,3" VerticalAlignment="Top" HorizontalAlignment="Right">
+                                <TextBlock Text="v1.6.0" Foreground="#D4FA56" FontWeight="Bold" FontSize="11"/>
+                            </Border>
+                        </DockPanel>
+                        <TextBlock x:Name="SidebarStatsText" Text="0 سیو • 0 آفلاین" Foreground="#FFFFFF" FontSize="12.5" Margin="0,0,0,8"/>
+                        <Border x:Name="SidebarSyncBadge" Background="#2B2E28" CornerRadius="8" Padding="10,5" HorizontalAlignment="Left">
+                            <TextBlock x:Name="SidebarSyncText" Text="حالت پورتابل (بدون اکانت)" Foreground="#BAC0B5" FontSize="11"/>
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+                <!-- Main Navigation -->
+                <StackPanel DockPanel.Dock="Top" Margin="0,0,0,16">
+                    <Button x:Name="NavCollectionsBtn" Content="کالکشن‌ها و سیوها" Style="{StaticResource KhsPrimaryBtn}" HorizontalContentAlignment="Left" Margin="0,0,0,8" Click="NavCollections_Click"/>
+                    <Button x:Name="NavOfflineBtn" Content="فایل‌های آفلاین" Style="{StaticResource KhsOutlineBtn}" HorizontalContentAlignment="Left" Margin="0,0,0,8" Click="NavOffline_Click"/>
+                    <Button x:Name="NavSettingsBtn" Content="تنظیمات و همگام‌سازی" Style="{StaticResource KhsOutlineBtn}" HorizontalContentAlignment="Left" Click="NavSettings_Click"/>
+                </StackPanel>
+
+                <!-- Bottom Quick Actions -->
+                <StackPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+                    <Button x:Name="QuickSyncBtn" Content="همگام‌سازی الان" Style="{StaticResource KhsDarkBtn}" Margin="0,0,0,8" Visibility="Collapsed" Click="SyncNow_Click"/>
+                    <Button Content="+ ساخت کالکشن جدید" Style="{StaticResource KhsOutlineBtn}" Click="OpenNewCollection_Click"/>
+                </StackPanel>
+
+                <!-- Scrollable Folders List -->
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Text="فولدرهای من" Foreground="{DynamicResource KhsMuted}" FontWeight="Bold" FontSize="12.5" Margin="4,0,0,8"/>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel x:Name="SidebarFoldersPanel"/>
+                    </ScrollViewer>
+                </DockPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- MAIN WORKSPACE -->
+        <Grid Grid.Column="1" Background="{DynamicResource KhsCanvas}">
+
+            <!-- VIEW 1: COLLECTIONS & SAVED ITEMS -->
+            <DockPanel x:Name="ViewCollections" Margin="26,22">
+                <!-- Hero Header -->
+                <StackPanel DockPanel.Dock="Top">
+                    <Border Background="#161715" CornerRadius="28" Padding="24,20" Margin="0,0,0,16">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                <Border Background="#D4FA56" CornerRadius="8" Padding="10,3" HorizontalAlignment="Left" Margin="0,0,0,8">
+                                    <TextBlock Text="IG • YT • X DESKTOP VAULT" Foreground="#161715" FontWeight="ExtraBold" FontSize="10.5"/>
+                                </Border>
+                                <TextBlock x:Name="ActiveFolderTitle" Text="همه ذخیره‌ها" Foreground="#FFFFFF" FontSize="26" FontWeight="ExtraBold"/>
+                                <TextBlock x:Name="ActiveFolderSubtitle" Text="مدیریت سیوهای اینستاگرام، یوتیوب و X (توییتر) با پخش آفلاین" Foreground="#BAC0B5" FontSize="13" Margin="0,3,0,0"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
+                                <!-- Compact Stats -->
+                                <Border Background="#232520" CornerRadius="16" Padding="14,10" Margin="0,0,10,0" MinWidth="78">
+                                    <StackPanel>
+                                        <TextBlock x:Name="HeroStatSaves" Text="0" Foreground="#D4FA56" FontSize="20" FontWeight="ExtraBold"/>
+                                        <TextBlock Text="سیوها" Foreground="#BAC0B5" FontSize="11"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Background="#232520" CornerRadius="16" Padding="14,10" Margin="0,0,14,0" MinWidth="78">
+                                    <StackPanel>
+                                        <TextBlock x:Name="HeroStatOffline" Text="0" Foreground="#C9EDCF" FontSize="20" FontWeight="ExtraBold"/>
+                                        <TextBlock Text="آفلاین" Foreground="#BAC0B5" FontSize="11"/>
+                                    </StackPanel>
+                                </Border>
+
+                                <Button x:Name="EditFolderBtn" Content="ویرایش فولدر" Style="{StaticResource KhsOutlineBtn}" Foreground="#FFFFFF" BorderBrush="#3F453A" Margin="0,0,8,0" Visibility="Collapsed" Click="EditActiveFolder_Click"/>
+                                <Button x:Name="DeleteFolderBtn" Content="حذف فولدر" Style="{StaticResource KhsOutlineBtn}" Foreground="#FFB4A9" BorderBrush="#4E3532" Margin="0,0,8,0" Visibility="Collapsed" Click="DeleteActiveFolder_Click"/>
+                                <Button Content="+ افزودن لینک جدید" Style="{StaticResource KhsPrimaryBtn}" Padding="20,12" FontSize="14" Click="OpenAddLink_Click"/>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- Search & Filter Bar -->
+                    <Grid Margin="0,0,0,16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBox x:Name="SearchBox" Grid.Column="0" Style="{StaticResource KhsInput}" TextChanged="SearchBox_TextChanged"/>
+                        <TextBlock x:Name="SearchPlaceholder" Grid.Column="0" Text="جستجو در عنوان، کپشن، پیج یا لینک... (برای افزودن سریع Ctrl+V بزن)" Foreground="{DynamicResource KhsMuted}" IsHitTestVisible="False" VerticalAlignment="Center" Margin="16,0"/>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="12,0,0,0">
+                            <Button x:Name="FilterAllBtn" Content="همه" Style="{StaticResource KhsPrimaryBtn}" Padding="14,8" Margin="0,0,6,0" Click="FilterAll_Click"/>
+                            <Button x:Name="FilterOfflineBtn" Content="آفلاین" Style="{StaticResource KhsOutlineBtn}" Padding="14,8" Margin="0,0,6,0" Click="FilterOffline_Click"/>
+                            <Button x:Name="FilterYoutubeBtn" Content="یوتیوب" Style="{StaticResource KhsOutlineBtn}" Padding="14,8" Margin="0,0,10,0" Click="FilterYoutube_Click"/>
+                            <Button x:Name="SortOrderBtn" Content="جدیدترین ↓" Style="{StaticResource KhsOutlineBtn}" Padding="12,8" Margin="0,0,6,0" Click="ToggleSort_Click"/>
+                            <Button x:Name="ViewModeBtn" Content="تایم‌لاین فید" Style="{StaticResource KhsDarkBtn}" Padding="14,8" Click="ToggleViewMode_Click"/>
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+
+                <!-- Scrollable Workspace Content (Pinned + Pastel Folders + Grid or Timeline Feed) -->
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <!-- Pinned Posts Strip ABOVE Folders (max 3 pinned items) -->
+                        <StackPanel x:Name="PinnedSection" Margin="0,0,0,18" Visibility="Collapsed">
+                            <DockPanel Margin="0,0,0,10">
+                                <TextBlock x:Name="PinnedSectionHeading" Text="پین‌شده‌ها (0/3)" FontSize="17" FontWeight="ExtraBold" DockPanel.Dock="Left" VerticalAlignment="Center"/>
+                                <Border Background="{DynamicResource KhsSurfaceAlt}" CornerRadius="8" Padding="10,3" DockPanel.Dock="Right" HorizontalAlignment="Right">
+                                    <TextBlock Text="دسترسی سریع بالای کالکشن‌ها" FontSize="11" Foreground="{DynamicResource KhsMuted}"/>
+                                </Border>
+                            </DockPanel>
+                            <WrapPanel x:Name="PinnedWrapPanel" Orientation="Horizontal"/>
+                        </StackPanel>
+
+                        <!-- KHS Pastel Folder Cards Strip (shown on ALL saves home view) -->
+                        <StackPanel x:Name="HomeFoldersSection" Margin="0,0,0,20">
+                            <DockPanel Margin="0,0,0,10">
+                                <TextBlock Text="کالکشن‌های من" FontSize="17" FontWeight="ExtraBold" DockPanel.Dock="Left" VerticalAlignment="Center"/>
+                                <Button Content="+ کالکشن جدید" Style="{StaticResource KhsSmallOutlineBtn}" DockPanel.Dock="Right" HorizontalAlignment="Right" Click="OpenNewCollection_Click"/>
+                            </DockPanel>
+                            <WrapPanel x:Name="HomeFoldersWrap" Orientation="Horizontal"/>
+                        </StackPanel>
+
+                        <!-- Items Section Header -->
+                        <TextBlock x:Name="ItemsSectionHeading" Text="ذخیره‌ها" FontSize="17" FontWeight="ExtraBold" Margin="0,0,0,12"/>
+                        <WrapPanel x:Name="ItemsWrapPanel" Orientation="Horizontal"/>
+                        <StackPanel x:Name="TimelineFeedPanel" MaxWidth="640" HorizontalAlignment="Center" Visibility="Collapsed"/>
+
+                        <Border x:Name="EmptyStateCard" Background="{DynamicResource KhsSurface}" BorderBrush="{DynamicResource KhsBorder}" BorderThickness="1" CornerRadius="24" Padding="38" Margin="0,8,0,0" Visibility="Collapsed">
+                            <StackPanel HorizontalAlignment="Center">
+                                <TextBlock Text="هنوز موردی در این بخش ذخیره نشده" FontSize="18" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,0,0,8"/>
+                                <TextBlock Text="کافی است لینک یک ریلز اینستاگرام یا ویدیوی یوتیوب را کپی کنی و اینجا Ctrl+V بزنی (یا روی «+ افزودن لینک جدید» کلیک کنی)." Foreground="{DynamicResource KhsMuted}" FontSize="13.5" TextAlignment="Center" TextWrapping="Wrap" MaxWidth="480" Margin="0,0,0,16"/>
+                                <Button Content="+ افزودن لینک جدید" Style="{StaticResource KhsPrimaryBtn}" HorizontalAlignment="Center" Click="OpenAddLink_Click"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </DockPanel>
+
+            <!-- VIEW 2: OFFLINE FILES -->
+            <DockPanel x:Name="ViewOffline" Margin="26,22" Visibility="Collapsed">
+                <Border DockPanel.Dock="Top" Background="{DynamicResource KhsMint}" CornerRadius="28" Padding="24,20" Margin="0,0,0,18">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Left">
+                            <Border Background="#161715" CornerRadius="8" Padding="10,3" HorizontalAlignment="Left" Margin="0,0,0,8">
+                                <TextBlock Text="OFFLINE MEDIA LIBRARY" Foreground="#D4FA56" FontWeight="ExtraBold" FontSize="10.5"/>
+                            </Border>
+                            <TextBlock x:Name="OfflineHeaderCount" Text="0 فایل آماده پخش" Foreground="{DynamicResource KhsMintInk}" FontSize="24" FontWeight="ExtraBold"/>
+                            <TextBlock x:Name="OfflineHeaderSize" Text="فضای مصرفی: 0 B" Foreground="{DynamicResource KhsMintInk}" FontSize="13.5"/>
+                        </StackPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Right">
+                            <Button Content="باز کردن پوشه فایل‌ها" Style="{StaticResource KhsDarkBtn}" Margin="0,0,10,0" Click="OpenOfflineFolder_Click"/>
+                            <Button Content="پاکسازی همه آفلاین‌ها" Style="{StaticResource KhsOutlineBtn}" Background="{DynamicResource KhsSurface}" Foreground="{DynamicResource KhsError}" Click="ClearAllOffline_Click"/>
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel x:Name="OfflineListPanel"/>
+                </ScrollViewer>
+            </DockPanel>
+
+            <!-- VIEW 3: SETTINGS & CLOUD SYNC -->
+            <ScrollViewer x:Name="ViewSettings" Margin="26,22" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
+                <StackPanel MaxWidth="780" HorizontalAlignment="Left">
+                    <TextBlock Text="تنظیمات و همگام‌سازی ابری" FontSize="26" FontWeight="ExtraBold" Margin="0,0,0,18"/>
+
+                    <!-- Cloud Sync Card -->
+                    <Border Background="{DynamicResource KhsSurface}" BorderBrush="{DynamicResource KhsBorder}" BorderThickness="1" CornerRadius="24" Padding="22" Margin="0,0,0,16">
+                        <StackPanel>
+                            <DockPanel Margin="0,0,0,10">
+                                <TextBlock Text="همگام‌سازی بین دستگاه‌ها (save.aminkhs.com)" FontSize="17" FontWeight="Bold" DockPanel.Dock="Left"/>
+                                <Border Background="{DynamicResource KhsSurfaceAlt}" CornerRadius="8" Padding="10,3" DockPanel.Dock="Right" HorizontalAlignment="Right">
+                                    <TextBlock x:Name="SyncBadgeLabel" Text="اختیاری" FontSize="11.5" FontWeight="SemiBold"/>
+                                </Border>
+                            </DockPanel>
+
+                            <StackPanel x:Name="SyncLoggedOutPanel">
+                                <TextBlock Text="اپلیکیشن بدون اکانت هم به‌صورت کامل و پورتابل کار می‌کند. اگر می‌خواهی لینک‌ها و کالکشن‌هایت با گوشی اندروید و پنل وب همگام شوند، وارد حساب خود شو:" Foreground="{DynamicResource KhsMuted}" TextWrapping="Wrap" Margin="0,0,0,14"/>
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="12"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="نام کاربری (انگلیسی)" FontSize="12" Foreground="{DynamicResource KhsMuted}" Margin="0,0,0,5"/>
+                                        <TextBox x:Name="LoginUserBox" Style="{StaticResource KhsInput}" FlowDirection="LeftToRight"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="رمز عبور" FontSize="12" Foreground="{DynamicResource KhsMuted}" Margin="0,0,0,5"/>
+                                        <PasswordBox x:Name="LoginPassBox" Style="{StaticResource KhsPasswordInput}" FlowDirection="LeftToRight"/>
+                                    </StackPanel>
+                                </Grid>
+                                <Grid Margin="0,0,0,12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="12"/>
+                                        <ColumnDefinition Width="200"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="آدرس سرور همگام‌سازی" FontSize="12" Foreground="{DynamicResource KhsMuted}" Margin="0,0,0,5"/>
+                                        <TextBox x:Name="LoginServerBox" Style="{StaticResource KhsInput}" FlowDirection="LeftToRight" Text="https://save.aminkhs.com"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="کد دعوت (اختیاری)" FontSize="12" Foreground="{DynamicResource KhsMuted}" Margin="0,0,0,5"/>
+                                        <TextBox x:Name="LoginInviteBox" Style="{StaticResource KhsInput}" FlowDirection="LeftToRight"/>
+                                    </StackPanel>
+                                </Grid>
+                                <TextBlock x:Name="AuthErrorText" Foreground="{DynamicResource KhsError}" FontSize="12.5" Margin="0,0,0,10" Visibility="Collapsed"/>
+                                <StackPanel Orientation="Horizontal">
+                                    <Button x:Name="LoginBtn" Content="ورود و همگام‌سازی" Style="{StaticResource KhsPrimaryBtn}" Margin="0,0,10,0" Click="Login_Click"/>
+                                    <Button x:Name="RegisterBtn" Content="ساخت حساب جدید" Style="{StaticResource KhsDarkBtn}" Click="Register_Click"/>
+                                </StackPanel>
+                            </StackPanel>
+
+                            <StackPanel x:Name="SyncLoggedInPanel" Visibility="Collapsed">
+                                <TextBlock x:Name="LoggedInUserInfo" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                                <TextBlock x:Name="LoggedInSyncStatus" Foreground="{DynamicResource KhsMuted}" FontSize="13" Margin="0,0,0,14"/>
+                                <StackPanel Orientation="Horizontal">
+                                    <Button Content="همگام‌سازی الان" Style="{StaticResource KhsPrimaryBtn}" Margin="0,0,10,0" Click="SyncNow_Click"/>
+                                    <Button Content="خروج از حساب" Style="{StaticResource KhsOutlineBtn}" Foreground="{DynamicResource KhsError}" Click="Logout_Click"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Appearance & Portable Folder -->
+                    <Border Background="{DynamicResource KhsSurface}" BorderBrush="{DynamicResource KhsBorder}" BorderThickness="1" CornerRadius="24" Padding="22" Margin="0,0,0,16">
+                        <StackPanel>
+                            <TextBlock Text="ظاهر و حالت پورتابل" FontSize="17" FontWeight="Bold" Margin="0,0,0,12"/>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
+                                <Button Content="تغییر تم روشن / تاریک" Style="{StaticResource KhsDarkBtn}" Margin="0,0,10,0" Click="ToggleTheme_Click"/>
+                                <Button Content="باز کردن پوشه داده‌های پورتابل" Style="{StaticResource KhsOutlineBtn}" Click="OpenDataFolder_Click"/>
+                            </StackPanel>
+                            <TextBlock x:Name="PortablePathText" Foreground="{DynamicResource KhsMuted}" FontSize="12" FlowDirection="LeftToRight" TextWrapping="Wrap" Margin="0,0,0,14"/>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                <Button Content="خروجی بکاپ JSON" Style="{StaticResource KhsOutlineBtn}" Margin="0,0,10,0" Click="ExportBackup_Click"/>
+                                <Button Content="ایمپورت HTML اینستاگرام / JSON" Style="{StaticResource KhsPrimaryBtn}" Click="ImportBackup_Click"/>
+                            </StackPanel>
+                            <TextBlock Text="پشتیبانی از فایل بکاپ JSON و فایل HTML خروجی کالکشن‌های اینستاگرام (Muse و خروجی رسمی اینستاگرام)." Foreground="{DynamicResource KhsMuted}" FontSize="12" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- YouTube Download Quality Card -->
+                    <Border Background="{DynamicResource KhsSurface}" BorderBrush="{DynamicResource KhsBorder}" BorderThickness="1" CornerRadius="24" Padding="22" Margin="0,0,0,16">
+                        <StackPanel>
+                            <TextBlock Text="کیفیت دانلود ویدیوهای یوتیوب" FontSize="17" FontWeight="Bold" Margin="0,0,0,6"/>
+                            <TextBlock Text="به‌صورت پیش‌فرض روی 720p دانلود می‌شود. برای کیفیت Full HD می‌توانید 1080p را انتخاب کنید (ترکیب صدا و تصویر به‌صورت خودکار و بدون افت کیفیت انجام می‌شود):" Foreground="{DynamicResource KhsMuted}" FontSize="12.5" TextWrapping="Wrap" Margin="0,0,0,14"/>
+                            <StackPanel Orientation="Horizontal">
+                                <Button x:Name="YtQual360Btn" Content="360p (کم‌حجم)" Style="{StaticResource KhsOutlineBtn}" Margin="0,0,10,0" Click="YtQual360_Click"/>
+                                <Button x:Name="YtQual720Btn" Content="720p HD (پیش‌فرض)" Style="{StaticResource KhsPrimaryBtn}" Margin="0,0,10,0" Click="YtQual720_Click"/>
+                                <Button x:Name="YtQual1080Btn" Content="1080p Full HD" Style="{StaticResource KhsOutlineBtn}" Click="YtQual1080_Click"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Advanced Downloader -->
+                    <Border Background="{DynamicResource KhsSurface}" BorderBrush="{DynamicResource KhsBorder}" BorderThickness="1" CornerRadius="24" Padding="22">
+                        <StackPanel>
+                            <TextBlock Text="تنظیمات پیشرفته دانلودر (اختیاری)" FontSize="17" FontWeight="Bold" Margin="0,0,0,6"/>
+                            <TextBlock Text="آدرس سرور Cobalt شخصی یا کوکی نشست اینستاگرام برای پست‌های محدودشده:" Foreground="{DynamicResource KhsMuted}" FontSize="12.5" Margin="0,0,0,12"/>
+                            <TextBlock Text="آدرس API دانلودر (Cobalt)" FontSize="12" Foreground="{DynamicResource KhsMuted}" Margin="0,0,0,5"/>
+                            <TextBox x:Name="ResolverUrlBox" Style="{StaticResource KhsInput}" FlowDirection="LeftToRight" Margin="0,0,0,10"/>
+                            <TextBlock Text="کوکی نشست اینستاگرام" FontSize="12" Foreground="{DynamicResource KhsMuted}" Margin="0,0,0,5"/>
+                            <TextBox x:Name="IgCookieBox" Style="{StaticResource KhsInput}" FlowDirection="LeftToRight" Margin="0,0,0,14"/>
+                            <Button Content="ذخیره تنظیمات دانلودر" Style="{StaticResource KhsPrimaryBtn}" HorizontalAlignment="Left" Click="SaveAdvanced_Click"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- MODAL 1: ADD LINK -->
+            <Grid x:Name="ModalAddLink" Background="#88000000" Visibility="Collapsed">
+                <Border Background="{DynamicResource KhsSurface}" BorderBrush="{DynamicResource KhsBorder}" BorderThickness="1" CornerRadius="26" Padding="26" Width="500" VerticalAlignment="Center" HorizontalAlignment="Center">
+                    <StackPanel>
+                        <TextBlock Text="افزودن لینک اینستاگرام، یوتیوب یا X (توییتر)" FontSize="20" FontWeight="ExtraBold" Margin="0,0,0,14"/>
+                        <TextBlock Text="لینک پست، ریلز، ویدیو یوتیوب یا توییت X" FontSize="12.5" Foreground="{DynamicResource KhsMuted}" Margin="0,0,0,5"/>
+                        <TextBox x:Name="AddLinkUrlBox" Style="{StaticResource KhsInput}" FlowDirection="LeftToRight" Margin="0,0,0,12"/>
+                        <TextBlock Text="عنوان یا یادداشت (اختیاری)" FontSize="12.5" Foreground="{DynamicResource KhsMuted}" Margin="0,0,0,5"/>
+                        <TextBox x:Name="AddLinkTitleBox" Style="{StaticResource KhsInput}" Margin="0,0,0,12"/>
+                        <TextBlock Text="کالکشن مقصد" FontSize="12.5" Foreground="{DynamicResource KhsMuted}" Margin="0,0,0,5"/>
+                        <ComboBox x:Name="AddLinkColCombo" Style="{StaticResource KhsComboBox}" Margin="0,0,0,14"/>
+                        <CheckBox x:Name="AddLinkOfflineCheck" Style="{StaticResource KhsCheckBox}" Content="دانلود ویدیو و ذخیره آفلاین روی سیستم" IsChecked="True" Margin="0,0,0,18"/>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                            <Button Content="انصراف" Style="{StaticResource KhsOutlineBtn}" Margin="0,0,10,0" Click="CloseModals_Click"/>
+                            <Button Content="ذخیره در کالکشن" Style="{StaticResource KhsPrimaryBtn}" Click="ConfirmAddLink_Click"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- MODAL 2: CREATE / EDIT COLLECTION (with visual KHS swatches!) -->
+            <Grid x:Name="ModalCollection" Background="#88000000" Visibility="Collapsed">
+                <Border Background="{DynamicResource KhsSurface}" BorderBrush="{DynamicResource KhsBorder}" BorderThickness="1" CornerRadius="26" Padding="26" Width="460" VerticalAlignment="Center" HorizontalAlignment="Center">
+                    <StackPanel>
+                        <TextBlock x:Name="ColModalTitle" Text="ساخت کالکشن جدید" FontSize="20" FontWeight="ExtraBold" Margin="0,0,0,14"/>
+                        <TextBlock Text="نام کالکشن" FontSize="12.5" Foreground="{DynamicResource KhsMuted}" Margin="0,0,0,5"/>
+                        <TextBox x:Name="ColNameBox" Style="{StaticResource KhsInput}" Margin="0,0,0,16"/>
+                        <TextBlock Text="رنگ فولدر (KHS)" FontSize="12.5" Foreground="{DynamicResource KhsMuted}" Margin="0,0,0,10"/>
+                        <StackPanel x:Name="ColSwatchesPanel" Orientation="Horizontal" Margin="0,0,0,22"/>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                            <Button Content="انصراف" Style="{StaticResource KhsOutlineBtn}" Margin="0,0,10,0" Click="CloseModals_Click"/>
+                            <Button x:Name="ColModalConfirmBtn" Content="ساخت کالکشن" Style="{StaticResource KhsPrimaryBtn}" Click="ConfirmCollection_Click"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- MODAL 3: ITEM DETAIL / EDIT / MOVE / ATTACH LOCAL -->
+            <Grid x:Name="ModalItemDetail" Background="#88000000" Visibility="Collapsed">
+                <Border Background="{DynamicResource KhsSurface}" BorderBrush="{DynamicResource KhsBorder}" BorderThickness="1" CornerRadius="26" Padding="26" Width="560" MaxHeight="700" VerticalAlignment="Center" HorizontalAlignment="Center">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel>
+                            <DockPanel Margin="0,0,0,14">
+                                <TextBlock Text="جزئیات و ویرایش ذخیره" FontSize="20" FontWeight="ExtraBold" DockPanel.Dock="Left" VerticalAlignment="Center"/>
+                                <Button Content="بستن" Style="{StaticResource KhsSmallOutlineBtn}" DockPanel.Dock="Right" HorizontalAlignment="Right" Click="CloseModals_Click"/>
+                            </DockPanel>
+
+                            <!-- Instagram-style Carousel / Photo Viewer -->
+                            <Border x:Name="DetailCarouselBox" Background="#161715" CornerRadius="20" Padding="12" Margin="0,0,0,14" Visibility="Collapsed">
+                                <StackPanel>
+                                    <Grid Height="260" Background="#0D0E0C" ClipToBounds="True">
+                                        <Image x:Name="DetailSlideImage" Stretch="Uniform"/>
+                                        <Border Background="#CC161715" CornerRadius="8" Padding="10,4" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="10">
+                                            <TextBlock x:Name="DetailSlideCounterText" Text="1 / 1" Foreground="#FFFFFF" FontWeight="Bold" FontSize="11.5"/>
+                                        </Border>
+                                        <Border x:Name="DetailSlideStatusPill" Background="#C9EDCF" CornerRadius="8" Padding="10,4" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="10">
+                                            <TextBlock x:Name="DetailSlideStatusText" Text="آنلاین" Foreground="#163C26" FontWeight="Bold" FontSize="11"/>
+                                        </Border>
+                                        <Button x:Name="DetailPrevSlideBtn" Content="◀" Style="{StaticResource KhsSmallPrimaryBtn}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="8" Padding="10,6" Click="DetailPrevSlide_Click"/>
+                                        <Button x:Name="DetailNextSlideBtn" Content="▶" Style="{StaticResource KhsSmallPrimaryBtn}" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="8" Padding="10,6" Click="DetailNextSlide_Click"/>
+                                    </Grid>
+                                    <TextBlock x:Name="DetailSlidesHintText" Foreground="#BAC0B5" FontSize="12" Margin="2,10,2,8" TextWrapping="Wrap"/>
+                                    <WrapPanel>
+                                        <Button x:Name="DetailDownloadAllSlidesBtn" Content="دانلود همه اسلایدها" Style="{StaticResource KhsSmallPrimaryBtn}" Margin="0,0,8,6" Click="DetailDownloadAllSlides_Click"/>
+                                        <Button x:Name="DetailDownloadOneSlideBtn" Content="دانلود همین اسلاید" Style="{StaticResource KhsSmallOutlineBtn}" Foreground="#D4FA56" BorderBrush="#3F453A" Margin="0,0,8,6" Click="DetailDownloadOneSlide_Click"/>
+                                        <Button x:Name="DetailExportOneSlideBtn" Content="ذخیره کپی این اسلاید..." Style="{StaticResource KhsSmallOutlineBtn}" Foreground="#FFFFFF" BorderBrush="#3F453A" Margin="0,0,0,6" Visibility="Collapsed" Click="DetailExportOneSlide_Click"/>
+                                    </WrapPanel>
+                                </StackPanel>
+                            </Border>
+
+                            <TextBlock Text="عنوان / یادداشت" FontSize="12.5" Foreground="{DynamicResource KhsMuted}" Margin="0,0,0,5"/>
+                            <TextBox x:Name="DetailTitleBox" Style="{StaticResource KhsInput}" Margin="0,0,0,12"/>
+
+                            <TextBlock Text="کالکشن (انتقال به فولدر دیگر)" FontSize="12.5" Foreground="{DynamicResource KhsMuted}" Margin="0,0,0,5"/>
+                            <ComboBox x:Name="DetailColCombo" Style="{StaticResource KhsComboBox}" Margin="0,0,0,12"/>
+
+                            <TextBlock x:Name="DetailAuthorText" Foreground="{DynamicResource KhsMuted}" FontSize="12.5" Margin="0,0,0,6"/>
+                            <Border Background="{DynamicResource KhsCanvas}" CornerRadius="14" Padding="12" Margin="0,0,0,12">
+                                <StackPanel>
+                                    <TextBlock x:Name="DetailCaptionText" FontSize="12.5" TextWrapping="Wrap" MaxHeight="110" Margin="0,0,0,6"/>
+                                    <TextBlock x:Name="DetailUrlText" FontSize="11.5" Foreground="{DynamicResource KhsMuted}" FlowDirection="LeftToRight" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Media Actions -->
+                            <WrapPanel Margin="0,0,0,14">
+                                <Button x:Name="DetailPinBtn" Content="پین بالای کالکشن‌ها" Style="{StaticResource KhsOutlineBtn}" Margin="0,0,8,8" Click="DetailTogglePin_Click"/>
+                                <Button x:Name="DetailPlayBtn" Content="▶ پخش آفلاین" Style="{StaticResource KhsPrimaryBtn}" Margin="0,0,8,8" Click="DetailPlay_Click"/>
+                                <Button x:Name="DetailDownloadBtn" Content="دانلود آفلاین" Style="{StaticResource KhsPrimaryBtn}" Margin="0,0,8,8" Click="DetailDownload_Click"/>
+                                <Button x:Name="DetailExportBtn" Content="ذخیره کپی ویدیو..." Style="{StaticResource KhsOutlineBtn}" Margin="0,0,8,8" Click="DetailExport_Click"/>
+                                <Button Content="پیوست فایل از کامپیوتر..." Style="{StaticResource KhsOutlineBtn}" Margin="0,0,8,8" Click="DetailAttachLocal_Click"/>
+                                <Button Content="باز کردن لینک اصلی" Style="{StaticResource KhsDarkBtn}" Margin="0,0,8,8" Click="DetailOpenBrowser_Click"/>
+                                <Button x:Name="DetailDelOfflineBtn" Content="حذف فایل آفلاین" Style="{StaticResource KhsOutlineBtn}" Foreground="{DynamicResource KhsError}" Margin="0,0,8,8" Click="DetailDeleteOffline_Click"/>
+                            </WrapPanel>
+
+                            <DockPanel>
+                                <Button Content="حذف کامل" Style="{StaticResource KhsOutlineBtn}" Foreground="{DynamicResource KhsError}" DockPanel.Dock="Left" Click="DetailDeleteCompletely_Click"/>
+                                <Button Content="ذخیره تغییرات" Style="{StaticResource KhsPrimaryBtn}" DockPanel.Dock="Right" HorizontalAlignment="Right" Click="DetailSave_Click"/>
+                            </DockPanel>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Border>
+            </Grid>
+
+            <!-- TOAST BAR -->
+            <Border x:Name="ToastBanner" Background="#161715" CornerRadius="14" Padding="20,11" VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="0,0,0,22" Visibility="Collapsed">
+                <TextBlock x:Name="ToastText" Foreground="#D4FA56" FontWeight="SemiBold" FontSize="13.5"/>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>
