@@ -293,7 +293,20 @@ public final class MediaDownloadManager: Sendable {
             var actualIsVideo = extracted.isVideo
 
             if let audioUrl = extracted.audioUrl, !audioUrl.isEmpty, extracted.isVideo {
-                // YouTube adaptive video + audio -> lossless AVFoundation passthrough mux!
+                // Build ordered list of YouTube candidates so if the first InnerTube client returns HTTP 403,
+                // we automatically fail over to the next client (IOS / ANDROID_VR) before falling back to progressive.
+                var candidates: [ExtractedMedia] = [extracted]
+                if item.postType.isYouTube, let ytId = extracted.resolvedShortcode ?? item.shortcode, !ytId.isEmpty {
+                    let extras = await YouTubeMediaExtractor(session: session).extractAllCandidates(
+                        videoId: ytId,
+                        canonicalUrl: extracted.resolvedCanonicalUrl ?? item.canonicalUrl,
+                        maxHeight: prefs.youtubeQuality.height
+                    )
+                    for alt in extras where alt.downloadUserAgent != extracted.downloadUserAgent {
+                        candidates.append(alt)
+                    }
+                }
+
                 let vidTemp = offlineDir.appendingPathComponent("\(baseName).vid.mp4")
                 let audTemp = offlineDir.appendingPathComponent("\(baseName).aud.m4a")
                 defer {
@@ -303,44 +316,83 @@ public final class MediaDownloadManager: Sendable {
 
                 var muxedOk = false
                 var muxError: Error?
-                do {
-                    _ = try await downloadToFile(
-                        urlString: mediaUrl,
-                        destURL: vidTemp,
-                        userAgent: downloadUa,
-                        referer: defaultReferer,
-                        cookie: prefs.instagramCookie,
-                        progressStart: 5,
-                        progressEnd: 65
-                    ) { pct in await onProgress(pct, nil) }
+                var fallbackProgUrl: String? = extracted.fallbackProgressiveUrl
+                var fallbackProgUa: String = downloadUa
 
-                    _ = try await downloadToFile(
-                        urlString: audioUrl,
-                        destURL: audTemp,
-                        userAgent: downloadUa,
-                        referer: defaultReferer,
-                        cookie: prefs.instagramCookie,
-                        progressStart: 65,
-                        progressEnd: 90
-                    ) { pct in await onProgress(pct, nil) }
+                for candidate in candidates {
+                    if fallbackProgUrl == nil, let fp = candidate.fallbackProgressiveUrl, !fp.isEmpty {
+                        fallbackProgUrl = fp
+                        fallbackProgUa = candidate.downloadUserAgent ?? downloadUa
+                    }
+                    guard let cMedia = candidate.mediaUrl, !cMedia.isEmpty else { continue }
+                    let cUa = candidate.downloadUserAgent ?? downloadUa
+                    let cRef = candidate.downloadReferer ?? defaultReferer
 
-                    await onProgress(93, nil)
-                    try await AVFoundationMp4Muxer.mux(videoURL: vidTemp, audioURL: audTemp, outputURL: targetURL)
-                    muxedOk = fileSize(at: targetURL) > 0
-                } catch {
-                    muxError = error
-                    muxedOk = false
+                    do {
+                        try? FileManager.default.removeItem(at: vidTemp)
+                        try? FileManager.default.removeItem(at: audTemp)
+
+                        if let cAudio = candidate.audioUrl, !cAudio.isEmpty {
+                            _ = try await downloadToFile(
+                                urlString: cMedia,
+                                destURL: vidTemp,
+                                userAgent: cUa,
+                                referer: cRef,
+                                cookie: prefs.instagramCookie,
+                                progressStart: 5,
+                                progressEnd: 65
+                            ) { pct in await onProgress(pct, nil) }
+
+                            _ = try await downloadToFile(
+                                urlString: cAudio,
+                                destURL: audTemp,
+                                userAgent: cUa,
+                                referer: cRef,
+                                cookie: prefs.instagramCookie,
+                                progressStart: 65,
+                                progressEnd: 90
+                            ) { pct in await onProgress(pct, nil) }
+
+                            await onProgress(93, nil)
+                            try await AVFoundationMp4Muxer.mux(videoURL: vidTemp, audioURL: audTemp, outputURL: targetURL)
+                            if fileSize(at: targetURL) > 0 {
+                                muxedOk = true
+                                break
+                            }
+                        } else {
+                            // Progressive candidate from another client
+                            let tempProg = offlineDir.appendingPathComponent("\(baseName).prog.part")
+                            defer { try? FileManager.default.removeItem(at: tempProg) }
+                            _ = try await downloadToFile(
+                                urlString: cMedia,
+                                destURL: tempProg,
+                                userAgent: cUa,
+                                referer: cRef,
+                                cookie: prefs.instagramCookie,
+                                progressStart: 10,
+                                progressEnd: 95
+                            ) { pct in await onProgress(pct, nil) }
+                            try moveIntoPlace(from: tempProg, to: targetURL)
+                            if fileSize(at: targetURL) > 0 {
+                                muxedOk = true
+                                break
+                            }
+                        }
+                    } catch {
+                        muxError = error
+                        muxedOk = false
+                    }
                 }
 
                 if muxedOk {
                     actualIsVideo = true
-                } else if let fallbackProg = extracted.fallbackProgressiveUrl, !fallbackProg.isEmpty {
+                } else if let fallbackProg = fallbackProgUrl, !fallbackProg.isEmpty {
                     let tempProg = offlineDir.appendingPathComponent("\(baseName).prog.part")
                     defer { try? FileManager.default.removeItem(at: tempProg) }
                     _ = try await downloadToFile(
                         urlString: fallbackProg,
                         destURL: tempProg,
-                        userAgent: downloadUa,
+                        userAgent: fallbackProgUa,
                         referer: defaultReferer,
                         cookie: prefs.instagramCookie,
                         progressStart: 15,
@@ -706,10 +758,11 @@ private final class NativeFileDownloader: NSObject, URLSessionDownloadDelegate, 
     }
 }
 
-/// Downloads YouTube `googlevideo.com` adaptive & progressive streams using bounded `Range: bytes=start-end` chunks
-/// (4 MB per chunk), avoiding YouTube's HTTP 403 block on full-file GET requests.
+/// Downloads YouTube `googlevideo.com` adaptive & progressive streams using YouTube's native
+/// `&range=start-end&rn=N&rbuf=0` query chunks (2 MB per chunk, matching ExoPlayer/YouTube mobile),
+/// avoiding HTTP 403 on multi-chunk long videos, with automatic HTTP `Range:` header fallback per chunk.
 private enum ChunkedRangeDownloader {
-    private static let chunkSize: Int64 = 4 * 1024 * 1024 // 4 MB chunks
+    private static let chunkSize: Int64 = 2 * 1024 * 1024 // 2 MB chunks
 
     static func download(
         url: URL,
@@ -721,7 +774,7 @@ private enum ChunkedRangeDownloader {
     ) async throws -> String {
         let cfg = URLSessionConfiguration.default
         cfg.timeoutIntervalForRequest = 30
-        cfg.timeoutIntervalForResource = 300
+        cfg.timeoutIntervalForResource = 600
         cfg.httpShouldSetCookies = false
         let session = URLSession(configuration: cfg)
         defer { session.finishTasksAndInvalidate() }
@@ -738,30 +791,30 @@ private enum ChunkedRangeDownloader {
         var detectedContentType = "video/mp4"
         var lastReported = progressStart
         let span = max(1, progressEnd - progressStart)
+        var requestNumber = 1
+        let baseUrlString = url.absoluteString
 
         while true {
             try Task.checkCancellation()
 
             let endByte: Int64
             if totalSize > 0 {
-                endByte = min(offset + chunkSize - 1, totalSize - 1)
                 if offset >= totalSize { break }
+                endByte = min(offset + chunkSize - 1, totalSize - 1)
             } else {
                 endByte = offset + chunkSize - 1
             }
+            let expectedLen = endByte - offset + 1
 
-            var req = URLRequest(url: url)
-            req.setValue(userAgent, forHTTPHeaderField: "User-Agent")
-            req.setValue("*/*", forHTTPHeaderField: "Accept")
-            req.setValue("bytes=\(offset)-\(endByte)", forHTTPHeaderField: "Range")
-
-            let (data, response) = try await session.data(for: req)
-            guard let http = response as? HTTPURLResponse else {
-                throw NSError(domain: "KhsDownload", code: -1, userInfo: [NSLocalizedDescriptionKey: "پاسخ سرور یوتیوب نامعتبر بود"])
-            }
-            guard http.statusCode == 206 || http.statusCode == 200 else {
-                throw NSError(domain: "KhsDownload", code: http.statusCode, userInfo: [NSLocalizedDescriptionKey: "خطای سرور یوتیوب هنگام دانلود (کد \(http.statusCode))"])
-            }
+            let (data, http) = try await fetchChunkWithFallback(
+                session: session,
+                baseUrl: url,
+                baseUrlString: baseUrlString,
+                userAgent: userAgent,
+                offset: offset,
+                endByte: endByte,
+                requestNumber: requestNumber
+            )
 
             let ct = (http.value(forHTTPHeaderField: "Content-Type") ?? "").lowercased()
             if !ct.isEmpty { detectedContentType = ct }
@@ -769,19 +822,17 @@ private enum ChunkedRangeDownloader {
                 throw NSError(domain: "KhsDownload", code: -2, userInfo: [NSLocalizedDescriptionKey: "سرور یوتیوب به جای ویدیو صفحه وب برگرداند"])
             }
 
-            // Parse total size from `Content-Range: bytes 0-4194303/159981757`
             if let cr = http.value(forHTTPHeaderField: "Content-Range"),
                let slashIdx = cr.lastIndex(of: "/"),
                let parsedTotal = Int64(cr[cr.index(after: slashIdx)...].trimmingCharacters(in: .whitespaces)),
                parsedTotal > 0 {
                 totalSize = parsedTotal
-            } else if http.statusCode == 200 {
-                totalSize = Int64(data.count)
             }
 
             if data.isEmpty { break }
             try handle.write(contentsOf: data)
             offset += Int64(data.count)
+            requestNumber += 1
 
             let pct: Int
             if totalSize > 0 {
@@ -794,7 +845,10 @@ private enum ChunkedRangeDownloader {
                 await onProgress(pct)
             }
 
-            if http.statusCode == 200 || (totalSize > 0 && offset >= totalSize) || Int64(data.count) < (endByte - (offset - Int64(data.count)) + 1) {
+            if totalSize > 0 && offset >= totalSize {
+                break
+            }
+            if totalSize <= 0 && Int64(data.count) < expectedLen {
                 break
             }
         }
@@ -804,6 +858,46 @@ private enum ChunkedRangeDownloader {
             throw NSError(domain: "KhsDownload", code: -3, userInfo: [NSLocalizedDescriptionKey: "فایل دانلود شده از یوتیوب خالی است"])
         }
         return detectedContentType
+    }
+
+    private static func fetchChunkWithFallback(
+        session: URLSession,
+        baseUrl: URL,
+        baseUrlString: String,
+        userAgent: String,
+        offset: Int64,
+        endByte: Int64,
+        requestNumber: Int
+    ) async throws -> (Data, HTTPURLResponse) {
+        // Primary: YouTube native `&range=start-end&rn=N&rbuf=0` query parameter (works on all chunks of long videos!)
+        let sep = baseUrlString.contains("?") ? "&" : "?"
+        let queryRangeUrl = URL(string: "\(baseUrlString)\(sep)range=\(offset)-\(endByte)&rn=\(requestNumber)&rbuf=0") ?? baseUrl
+
+        var primaryReq = URLRequest(url: queryRangeUrl)
+        primaryReq.setValue(userAgent, forHTTPHeaderField: "User-Agent")
+        primaryReq.setValue("*/*", forHTTPHeaderField: "Accept")
+
+        if let (data, resp) = try? await session.data(for: primaryReq),
+           let http = resp as? HTTPURLResponse,
+           (http.statusCode == 200 || http.statusCode == 206),
+           !data.isEmpty {
+            return (data, http)
+        }
+
+        // Fallback: HTTP `Range: bytes=start-end` header
+        var fallbackReq = URLRequest(url: baseUrl)
+        fallbackReq.setValue(userAgent, forHTTPHeaderField: "User-Agent")
+        fallbackReq.setValue("*/*", forHTTPHeaderField: "Accept")
+        fallbackReq.setValue("bytes=\(offset)-\(endByte)", forHTTPHeaderField: "Range")
+
+        let (data, resp) = try await session.data(for: fallbackReq)
+        guard let http = resp as? HTTPURLResponse else {
+            throw NSError(domain: "KhsDownload", code: -1, userInfo: [NSLocalizedDescriptionKey: "پاسخ سرور یوتیوب نامعتبر بود"])
+        }
+        guard http.statusCode == 206 || http.statusCode == 200 else {
+            throw NSError(domain: "KhsDownload", code: http.statusCode, userInfo: [NSLocalizedDescriptionKey: "خطای سرور یوتیوب هنگام دانلود (کد \(http.statusCode))"])
+        }
+        return (data, http)
     }
 
     private static func parseClenFromQuery(url: URL) -> Int64? {

@@ -203,6 +203,26 @@ public final class YouTubeMediaExtractor: Sendable {
         return bestUrl
     }
 
+    /// Extracts streams from all playable InnerTube clients (`ANDROID` -> `IOS` -> `ANDROID_VR`)
+    /// so the download manager can automatically fail over if one client's CDN stream returns HTTP 403.
+    public func extractAllCandidates(
+        videoId: String,
+        canonicalUrl: String,
+        maxHeight: Int = 720
+    ) async -> [ExtractedMedia] {
+        let visitorData = await fetchVisitorData()
+        var results: [ExtractedMedia] = []
+        for cfg in Self.clients {
+            if var result = await queryInnerTube(cfg: cfg, videoId: videoId, visitorData: visitorData, maxHeight: maxHeight),
+               !(result.mediaUrl ?? "").isEmpty {
+                result.resolvedCanonicalUrl = canonicalUrl
+                result.resolvedShortcode = videoId
+                results.append(result)
+            }
+        }
+        return results
+    }
+
     public func extract(
         videoId: String,
         canonicalUrl: String,

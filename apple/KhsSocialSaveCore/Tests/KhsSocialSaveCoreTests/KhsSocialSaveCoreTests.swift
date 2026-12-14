@@ -395,11 +395,11 @@ final class KhsSocialSaveCoreTests: XCTestCase {
             try? FileManager.default.removeItem(at: tempDir)
         }
 
-        // Short 5s HD YouTube video with adaptive 720p avc1 + mp4a streams
+        // Full 3.5-minute 720p HD long YouTube video (~30 MB across 13+ chunks) with adaptive avc1 + mp4a streams
         let item = SavedItem(
-            originalUrl: "https://www.youtube.com/watch?v=EngW7tLk6R8",
-            canonicalUrl: "https://www.youtube.com/watch?v=EngW7tLk6R8",
-            shortcode: "EngW7tLk6R8",
+            originalUrl: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+            canonicalUrl: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+            shortcode: "dQw4w9WgXcQ",
             postType: .youtube,
             isVideo: true
         )
@@ -409,17 +409,22 @@ final class KhsSocialSaveCoreTests: XCTestCase {
         let outcome = await manager.processItem(item, prefs: prefs, downloadMedia: true) { _, _ in }
         print("LIVE_YT_RESULT status=\(outcome.status) bytes=\(outcome.fileSizeBytes) local=\(outcome.localMediaRelPath ?? "nil") err=\(outcome.errorMessage ?? "none")")
         XCTAssertEqual(outcome.status, .completed, "Error: \(outcome.errorMessage ?? "nil")")
-        XCTAssertGreaterThan(outcome.fileSizeBytes, 50_000)
+        XCTAssertGreaterThan(outcome.fileSizeBytes, 5_000_000)
 
-        // Verify the muxed MP4 actually contains BOTH video and audio tracks!
+        // Verify the muxed MP4 actually contains BOTH video and audio tracks and accurate duration!
         if let rel = outcome.localMediaRelPath {
             let fileURL = AppGroupContainer.resolveFileURL(relativePath: rel)
             let asset = AVURLAsset(url: fileURL)
             let vTracks = try await asset.loadTracks(withMediaType: .video)
             let aTracks = try await asset.loadTracks(withMediaType: .audio)
-            print("LIVE_YT_TRACKS video=\(vTracks.count) audio=\(aTracks.count)")
+            let durationSec = try await asset.load(.duration).seconds
+            let vRange = try await vTracks.first?.load(.timeRange)
+            let aRange = try await aTracks.first?.load(.timeRange)
+            print("LIVE_YT_TRACKS video=\(vTracks.count) audio=\(aTracks.count) duration=\(String(format: "%.1f", durationSec))s vRange=\(vRange?.start.seconds ?? -1)...\(vRange?.duration.seconds ?? -1) aRange=\(aRange?.start.seconds ?? -1)...\(aRange?.duration.seconds ?? -1)")
             XCTAssertGreaterThan(vTracks.count, 0)
             XCTAssertGreaterThan(aTracks.count, 0)
+            XCTAssertGreaterThan(durationSec, 180.0)
+            XCTAssertLessThan(durationSec, 260.0)
         }
     }
 }

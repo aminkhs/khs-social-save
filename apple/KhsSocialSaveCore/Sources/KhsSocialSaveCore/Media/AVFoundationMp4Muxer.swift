@@ -24,15 +24,143 @@ public enum Mp4MuxerError: Error, LocalizedError {
 /// sample-buffer passthrough for fragmented YouTube DASH fMP4 files.
 public enum AVFoundationMp4Muxer {
     public static func mux(videoURL: URL, audioURL: URL, outputURL: URL) async throws {
+        // Sanitize YouTube fragmented MP4 (fMP4) headers before opening with AVURLAsset:
+        // YouTube writes total duration into `moov` (`mvhd`/`tkhd`/`mdhd`) even though `mvex` + `moof`
+        // fragments carry the media, causing Apple CoreMedia to report 2x video duration!
+        sanitizeFragmentedMp4Header(at: videoURL)
+        sanitizeFragmentedMp4Header(at: audioURL)
+
+        // Primary: AVMutableComposition + AVAssetExportPresetPassthrough.
         do {
             try await muxWithExportSession(videoURL: videoURL, audioURL: audioURL, outputURL: outputURL)
             let size = (try? FileManager.default.attributesOfItem(atPath: outputURL.path)[.size] as? Int64) ?? 0
             if size > 0 { return }
         } catch {
-            // Fall through to lossless AVAssetReader + AVAssetWriter passthrough
+            // Fall back to lossless sample-buffer passthrough (AVAssetReader + AVAssetWriter)
         }
 
         try await muxWithAssetWriterPassthrough(videoURL: videoURL, audioURL: audioURL, outputURL: outputURL)
+    }
+
+    /// Zeroes `mvhd`, `tkhd`, and `mdhd` durations inside a fragmented MP4's `moov` box (when `mvex` is present),
+    /// per ISO 14496-12 §8.8.1, so CoreMedia computes exact 1x duration from `moof` fragments.
+    public static func sanitizeFragmentedMp4Header(at fileURL: URL) {
+        guard let handle = try? FileHandle(forUpdating: fileURL) else { return }
+        defer { try? handle.close() }
+
+        // Read first 64 KB (more than enough to contain `ftyp` + `moov`)
+        guard let headerData = try? handle.read(upToCount: 65_536), headerData.count >= 16 else { return }
+        var bytes = [UInt8](headerData)
+
+        // Find top-level `moov` box
+        var pos = 0
+        var moovStart = -1
+        var moovEnd = -1
+        while pos + 8 <= bytes.count {
+            let sz = Int(readUInt32BE(bytes, at: pos))
+            let name = boxName(bytes, at: pos + 4)
+            guard sz >= 8, pos + sz <= bytes.count else { break }
+            if name == "moov" {
+                moovStart = pos
+                moovEnd = pos + sz
+                break
+            }
+            pos += sz
+        }
+        guard moovStart >= 0, moovEnd > moovStart else { return }
+
+        // Confirm this is a fragmented MP4 (contains `mvex` inside `moov`)
+        guard containsChildBox(bytes, start: moovStart + 8, end: moovEnd, target: "mvex") else { return }
+
+        var modified = false
+        zeroDurationsInContainer(&bytes, start: moovStart + 8, end: moovEnd, modified: &modified)
+        if modified {
+            try? handle.seek(toOffset: UInt64(moovStart))
+            try? handle.write(contentsOf: Data(bytes[moovStart..<moovEnd]))
+        }
+    }
+
+    private static func containsChildBox(_ bytes: [UInt8], start: Int, end: Int, target: String) -> Bool {
+        var pos = start
+        while pos + 8 <= end {
+            let sz = Int(readUInt32BE(bytes, at: pos))
+            let name = boxName(bytes, at: pos + 4)
+            guard sz >= 8, pos + sz <= end else { break }
+            if name == target { return true }
+            pos += sz
+        }
+        return false
+    }
+
+    private static func zeroDurationsInContainer(_ bytes: inout [UInt8], start: Int, end: Int, modified: inout Bool) {
+        var pos = start
+        while pos + 8 <= end {
+            let sz = Int(readUInt32BE(bytes, at: pos))
+            let name = boxName(bytes, at: pos + 4)
+            guard sz >= 8, pos + sz <= end else { break }
+
+            switch name {
+            case "mvhd", "mdhd":
+                if pos + 28 <= pos + sz {
+                    let ver = bytes[pos + 8]
+                    if ver == 0 && pos + 28 <= pos + sz {
+                        zeroBytes(&bytes, at: pos + 24, count: 4)
+                        modified = true
+                    } else if ver == 1 && pos + 40 <= pos + sz {
+                        zeroBytes(&bytes, at: pos + 32, count: 8)
+                        modified = true
+                    }
+                }
+            case "tkhd":
+                if pos + 32 <= pos + sz {
+                    let ver = bytes[pos + 8]
+                    if ver == 0 && pos + 32 <= pos + sz {
+                        zeroBytes(&bytes, at: pos + 28, count: 4)
+                        modified = true
+                    } else if ver == 1 && pos + 44 <= pos + sz {
+                        zeroBytes(&bytes, at: pos + 36, count: 8)
+                        modified = true
+                    }
+                }
+            case "elst":
+                // Clear non-zero segment duration inside edit list if it mirrors the full movie duration
+                if pos + 16 <= pos + sz {
+                    let ver = bytes[pos + 8]
+                    let entryCount = Int(readUInt32BE(bytes, at: pos + 12))
+                    if entryCount == 1 {
+                        if ver == 0 && pos + 20 <= pos + sz {
+                            zeroBytes(&bytes, at: pos + 16, count: 4)
+                            modified = true
+                        } else if ver == 1 && pos + 24 <= pos + sz {
+                            zeroBytes(&bytes, at: pos + 16, count: 8)
+                            modified = true
+                        }
+                    }
+                }
+            case "trak", "mdia", "edts":
+                zeroDurationsInContainer(&bytes, start: pos + 8, end: pos + sz, modified: &modified)
+            default:
+                break
+            }
+            pos += sz
+        }
+    }
+
+    private static func readUInt32BE(_ bytes: [UInt8], at offset: Int) -> UInt32 {
+        (UInt32(bytes[offset]) << 24) |
+        (UInt32(bytes[offset + 1]) << 16) |
+        (UInt32(bytes[offset + 2]) << 8) |
+        UInt32(bytes[offset + 3])
+    }
+
+    private static func boxName(_ bytes: [UInt8], at offset: Int) -> String {
+        String(bytes: bytes[offset..<(offset + 4)], encoding: .ascii) ?? ""
+    }
+
+    private static func zeroBytes(_ bytes: inout [UInt8], at offset: Int, count: Int) {
+        for i in 0..<count {
+            bytes[offset + i] = 0
+        }
     }
 
     private static func muxWithExportSession(videoURL: URL, audioURL: URL, outputURL: URL) async throws {
@@ -46,7 +174,24 @@ public enum AVFoundationMp4Muxer {
         }
 
         let videoDuration = try await videoAsset.load(.duration)
-        let videoRange = CMTimeRange(start: .zero, duration: videoDuration)
+        let audioTracks = try await audioAsset.loadTracks(withMediaType: .audio)
+        let sourceAudioTrack = audioTracks.first
+        let audioDuration: CMTime? = if sourceAudioTrack != nil {
+            try? await audioAsset.load(.duration)
+        } else {
+            nil
+        }
+
+        // YouTube fragmented MP4 (moov + moof) video streams can cause CoreMedia to report 2x duration
+        // (moov header + moof fragments), while audio reports the true duration. Clamp both tracks to the
+        // shorter valid duration so the exported MP4 has exact duration and zero trailing black frames!
+        let effectiveDuration: CMTime
+        if let ad = audioDuration, ad.isValid, ad.seconds > 0.5 {
+            effectiveDuration = CMTimeMinimum(videoDuration, ad)
+        } else {
+            effectiveDuration = videoDuration
+        }
+        let sharedRange = CMTimeRange(start: .zero, duration: effectiveDuration)
 
         guard let compVideoTrack = composition.addMutableTrack(
             withMediaType: .video,
@@ -54,21 +199,17 @@ public enum AVFoundationMp4Muxer {
         ) else {
             throw Mp4MuxerError.missingVideoTrack
         }
-        try compVideoTrack.insertTimeRange(videoRange, of: sourceVideoTrack, at: .zero)
+        try compVideoTrack.insertTimeRange(sharedRange, of: sourceVideoTrack, at: .zero)
         if let transform = try? await sourceVideoTrack.load(.preferredTransform) {
             compVideoTrack.preferredTransform = transform
         }
 
-        let audioTracks = try await audioAsset.loadTracks(withMediaType: .audio)
-        if let sourceAudioTrack = audioTracks.first,
+        if let sourceAudioTrack,
            let compAudioTrack = composition.addMutableTrack(
                withMediaType: .audio,
                preferredTrackID: kCMPersistentTrackID_Invalid
            ) {
-            let audioDuration = try await audioAsset.load(.duration)
-            let minDuration = CMTimeMinimum(videoDuration, audioDuration)
-            let audioRange = CMTimeRange(start: .zero, duration: minDuration)
-            try compAudioTrack.insertTimeRange(audioRange, of: sourceAudioTrack, at: .zero)
+            try compAudioTrack.insertTimeRange(sharedRange, of: sourceAudioTrack, at: .zero)
         }
 
         if FileManager.default.fileExists(atPath: outputURL.path) {
